@@ -1,0 +1,6 @@
+{
+  "name": "Eigo Lab 2",
+  "description": "中学2年英単語（英語2・日本語2）を4択・リスニング書き取り・イメージ選択・並べ替え・ペアマッチ・進捗グラフで楽しく学べるアプリ。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

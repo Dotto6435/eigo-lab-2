@@ -1,0 +1,154 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", "Zen Kaku Gothic New", sans-serif;
+  --font-sans: "Zen Kaku Gothic New", "Outfit", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Bright, playful game-board canvas pattern */
+.game-canvas-bg {
+  background-color: #eef5ff;
+  background-image: radial-gradient(rgba(14, 165, 233, 0.13) 1.5px, transparent 1.5px);
+  background-size: 24px 24px;
+}
+
+/* Tactile game card with crisp bottom bevel */
+.game-card {
+  border-width: 2px;
+  box-shadow: 0 5px 0 rgba(15, 23, 42, 0.06);
+}
+
+.game-card-interactive {
+  border-width: 2px;
+  box-shadow: 0 5px 0 rgba(15, 23, 42, 0.07);
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.game-card-interactive:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 0 rgba(15, 23, 42, 0.08);
+}
+
+.game-card-interactive:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(15, 23, 42, 0.06);
+}
+
+/* Tactile push button bevel (never shifts answered/disabled slots) */
+.game-btn-press {
+  transition: transform 0.1s ease, filter 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.game-btn-press:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes combo-pop {
+  0% { transform: scale(0.82); }
+  55% { transform: scale(1.14); }
+  100% { transform: scale(1); }
+}
+
+@keyframes shake-soft {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-5px); }
+  48% { transform: translateX(5px); }
+  74% { transform: translateX(-3px); }
+}
+
+@keyframes sound-bar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+@keyframes float-gentle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-4px); }
+}
+
+.animate-pop-in {
+  animation: pop-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-combo-pop {
+  animation: combo-pop 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-shake-soft {
+  animation: shake-soft 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-float-gentle {
+  animation: float-gentle 3.4s ease-in-out infinite;
+}
+
+.sound-wave-bar {
+  transform-origin: center;
+  animation: sound-bar 0.7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pop-in,
+  .animate-combo-pop,
+  .animate-shake-soft,
+  .animate-float-gentle,
+  .sound-wave-bar,
+  .game-card-interactive,
+  .game-btn-press {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* 3D Flashcard Flip */
+.flip-stage {
+  perspective: 1200px;
+}
+
+.flip-card-inner {
+  transform-style: preserve-3d;
+  transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.flip-card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-face-back {
+  transform: rotateY(180deg);
+}
