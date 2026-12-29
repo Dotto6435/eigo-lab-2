@@ -172,11 +172,6 @@ function getTodayDateKey(): string {
   return `${y}-${m}-${day}`;
 }
 
-const FEATURED_PREVIEW_WORD =
-  VOCAB_ITEMS.find((v) => v.grade === 2 && v.term === 'spaceship') ||
-  VOCAB_ITEMS.find((v) => v.grade === 2 && v.term === 'penguin') ||
-  VOCAB_ITEMS[0];
-
 export default function App() {
   const [view, setView] = useState<AppView>('home');
   const [stats, setStats] = useState<UserStats>(() => loadStats());
@@ -361,8 +356,8 @@ export default function App() {
         {/* HOME VIEW */}
         {view === 'home' && (
           <div className="space-y-9 animate-pop-in">
-            <section className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
-              <div className="lg:col-span-7 flex flex-col justify-center space-y-5">
+            <section className="flex flex-col justify-center space-y-5 pt-1">
+              <div className="flex flex-col space-y-5">
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="text-xs font-bold text-sky-700">
                     学年別対応 · 全{VOCAB_ITEMS.length}語収録
@@ -419,68 +414,6 @@ export default function App() {
                   >
                     <BookOpen className="h-4 w-4 text-sky-600" />
                     単語帳を開く
-                  </button>
-                </div>
-              </div>
-
-              {/* Right Interactive Spelling Quiz Preview */}
-              <div className="lg:col-span-5 flex flex-col justify-between game-card rounded-3xl border-emerald-200 bg-white p-5 sm:p-6">
-                <div className="flex items-center justify-between text-xs font-bold text-slate-500">
-                  <span className="inline-flex items-center gap-1.5 text-emerald-700">
-                    <PenLine className="h-3.5 w-3.5" />
-                    日本語→英語記述 プレビュー
-                  </span>
-                  <span>
-                    {FEATURED_PREVIEW_WORD.grade}年 · {formatProgramLabel(FEATURED_PREVIEW_WORD.program)}
-                  </span>
-                </div>
-
-                <div className="my-4 rounded-2xl border-2 border-emerald-100 bg-emerald-50/50 p-4 sm:p-5 space-y-4">
-                  <div className="text-center space-y-1">
-                    <div className="text-[11px] font-bold text-emerald-700">この意味を英語で書こう</div>
-                    <div className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
-                      {FEATURED_PREVIEW_WORD.meaning}
-                    </div>
-                    {FEATURED_PREVIEW_WORD.pos && (
-                      <div className="text-xs font-semibold text-slate-500">{FEATURED_PREVIEW_WORD.pos}</div>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-center gap-1.5">
-                    {FEATURED_PREVIEW_WORD.term.split('').map((ch, i) => (
-                      <span
-                        key={i}
-                        className={`inline-flex h-9 w-7 sm:h-10 sm:w-8 items-center justify-center rounded-lg border-b-2 font-mono text-base sm:text-lg font-extrabold ${
-                          i < 2
-                            ? 'border-emerald-300 bg-white text-emerald-700 shadow-xs'
-                            : i < 5
-                              ? 'border-sky-300 bg-sky-50 text-sky-700 shadow-xs'
-                              : 'border-dashed border-slate-300 bg-white/70 text-transparent'
-                        }`}
-                      >
-                        {ch}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="text-center text-[11px] font-bold text-slate-500 tabular-nums">
-                    ヒント：{FEATURED_PREVIEW_WORD.term.length}文字 · 1文字ごとに赤チェック
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="font-display text-lg font-extrabold text-slate-900">
-                      {FEATURED_PREVIEW_WORD.term}
-                    </div>
-                    <div className="text-xs font-medium text-slate-500 truncate">{FEATURED_PREVIEW_WORD.fullMeaning}</div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => startSession('spelling')}
-                    className="game-btn-press inline-flex items-center gap-1.5 rounded-xl border-b-4 border-emerald-700 bg-emerald-500 px-4 py-2 text-xs font-extrabold text-white hover:bg-emerald-400 active:border-b-2 cursor-pointer whitespace-nowrap shrink-0"
-                  >
-                    あそんでみる
-                    <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
               </div>
