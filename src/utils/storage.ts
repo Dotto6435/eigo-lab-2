@@ -8,7 +8,7 @@ export const BADGE_DEFS: BadgeDef[] = [
   { id: 'combo-5', title: '5連続正解', description: 'リズムよく5問連続で正解', accent: 'amber' },
   { id: 'combo-10', title: 'コンボマスター', description: '10問連続正解を達成', accent: 'amber' },
   { id: 'listener', title: 'リスニング名人', description: '書き取りモードで10問正解', accent: 'sky' },
-  { id: 'visual-eye', title: 'イメージ達人', description: 'イメージ選択で10問正解', accent: 'emerald' },
+  { id: 'spelling-master', title: 'スペル達人', description: '日本語→英語記述で10問正解', accent: 'emerald' },
   { id: 'matcher', title: 'スピードペア', description: 'ペアマッチを3回クリア', accent: 'emerald' },
   { id: 'sprinter', title: 'スプリンター', description: 'タイムアタックで15問以上正解', accent: 'amber' },
   { id: 'master-20', title: '20語マスター', description: '20語を習得済みにした', accent: 'emerald' },
@@ -43,7 +43,7 @@ export function createEmptyStats(): UserStats {
     modes: {
       choice: { attempts: 0, correct: 0, sessions: 0 },
       dictation: { attempts: 0, correct: 0, sessions: 0 },
-      visual: { attempts: 0, correct: 0, sessions: 0 },
+      spelling: { attempts: 0, correct: 0, sessions: 0 },
       scramble: { attempts: 0, correct: 0, sessions: 0 },
       match: { attempts: 0, correct: 0, sessions: 0 },
       sprint: { attempts: 0, correct: 0, sessions: 0 },
@@ -68,7 +68,7 @@ export function loadStats(): UserStats {
       modes: {
         choice: parsed.modes?.choice ?? empty.modes.choice,
         dictation: parsed.modes?.dictation ?? empty.modes.dictation,
-        visual: parsed.modes?.visual ?? empty.modes.visual,
+        spelling: parsed.modes?.spelling ?? (parsed.modes as { visual?: typeof empty.modes.spelling } | undefined)?.visual ?? empty.modes.spelling,
         scramble: parsed.modes?.scramble ?? empty.modes.scramble,
         match: parsed.modes?.match ?? empty.modes.match,
         sprint: parsed.modes?.sprint ?? empty.modes.sprint,
@@ -106,7 +106,7 @@ function evaluateBadges(stats: UserStats): string[] {
   if (stats.bestCombo >= 5) earned.add('combo-5');
   if (stats.bestCombo >= 10) earned.add('combo-10');
   if (stats.modes.dictation.correct >= 10) earned.add('listener');
-  if (stats.modes.visual.correct >= 10) earned.add('visual-eye');
+  if (stats.modes.spelling.correct >= 10) earned.add('spelling-master');
   if (stats.modes.match.sessions >= 3) earned.add('matcher');
   if (stats.sprintBest >= 15) earned.add('sprinter');
   if (masteredCount >= 20) earned.add('master-20');

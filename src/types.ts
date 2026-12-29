@@ -1,10 +1,8 @@
-export type StudyMode = 'choice' | 'dictation' | 'visual' | 'scramble' | 'match' | 'sprint' | 'truefalse';
+export type StudyMode = 'choice' | 'dictation' | 'spelling' | 'scramble' | 'match' | 'sprint' | 'truefalse';
 
 export type QuizDirection = 'en-to-ja' | 'ja-to-en';
 
 export type WordStatus = 'unseen' | 'learning' | 'review' | 'mastered';
-
-export type VisualStyle = 'scene-to-word' | 'word-to-scene';
 
 export type AppView = 'home' | 'practice' | 'flashcards' | 'progress';
 
@@ -45,7 +43,7 @@ export interface UserStats {
 
 export interface ScopeFilter {
   grade: 1 | 2 | 3 | 'ALL';
-  program: string; // 'ALL' | 'PROGRAM1' ... 'READING3'
+  program: string; // 'ALL' | 'PROGRAM1' ... 'READING3' | 'FURTHER READING 1' ...
   unit: string; // 'ALL' | specific unit name
   importantOnly: boolean;
   focusStatus: 'all' | 'weak' | 'unseen' | 'mastered';

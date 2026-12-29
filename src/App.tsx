@@ -8,10 +8,10 @@ import {
   CircleCheck,
   Flame,
   Headphones,
-  Image as ImageIcon,
   Keyboard,
   LayoutGrid,
   ListChecks,
+  PenLine,
   RotateCcw,
   SlidersHorizontal,
   Target,
@@ -28,7 +28,6 @@ import {
   getProgramGroupsForGrade,
   getUnitsForScope,
 } from './data/vocabData';
-import { isVisualQuizFriendly } from './utils/wikiImage';
 import {
   AppView,
   QuizDirection,
@@ -36,7 +35,6 @@ import {
   SessionResult,
   StudyMode,
   UserStats,
-  VisualStyle,
 } from './types';
 import {
   getRankInfo,
@@ -60,10 +58,9 @@ import { ScopeSelector } from './components/ScopeSelector';
 import { SessionSummary } from './components/SessionSummary';
 import { FlashcardsView } from './components/FlashcardsView';
 import { ProgressView } from './components/ProgressView';
-import { VisualSceneCard } from './components/VisualSceneCard';
 import { ChoiceQuiz } from './components/modes/ChoiceQuiz';
 import { DictationQuiz } from './components/modes/DictationQuiz';
-import { VisualQuiz } from './components/modes/VisualQuiz';
+import { SpellingQuiz } from './components/modes/SpellingQuiz';
 import { ScrambleQuiz } from './components/modes/ScrambleQuiz';
 import { PairMatchGame } from './components/modes/PairMatchGame';
 import { SprintQuiz } from './components/modes/SprintQuiz';
@@ -102,20 +99,20 @@ const MODES: ModeMeta[] = [
     icon: Headphones,
   },
   {
-    id: 'visual',
-    title: 'イメージ選択',
-    subtitle: 'ネットの写真から単語を選ぶ2パターンで直感的に記憶。',
-    tag: 'ビジュアル',
+    id: 'spelling',
+    title: '日本語→英語記述',
+    subtitle: '日本語の意味を見て英語のスペルを入力。文字数・発音ヒントと赤チェック付き。',
+    tag: '書く力',
     accent: 'text-white bg-emerald-500 border-b-2 border-emerald-700',
     cardBorder: 'border-emerald-200 hover:border-emerald-400',
     ctaColor: 'text-emerald-600',
-    icon: ImageIcon,
+    icon: PenLine,
   },
   {
     id: 'scramble',
-    title: 'スペル＆記述',
+    title: '並べ替え＆記述',
     subtitle: 'ブロック並べ替えと自由記述をいつでも切替。長めの熟語も楽しく習得。',
-    tag: '書く力',
+    tag: 'スペル練習',
     accent: 'text-white bg-amber-500 border-b-2 border-amber-700',
     cardBorder: 'border-amber-200 hover:border-amber-400',
     ctaColor: 'text-amber-600',
@@ -198,7 +195,6 @@ export default function App() {
     focusStatus: 'all',
   });
   const [direction, setDirection] = useState<QuizDirection>('en-to-ja');
-  const [visualStyle, setVisualStyle] = useState<VisualStyle>('scene-to-word');
   const [questionCount, setQuestionCount] = useState<number>(10);
   const [dailyGoal, setDailyGoal] = useState<number>(() => loadDailyGoal());
 
@@ -266,23 +262,6 @@ export default function App() {
             ? Math.max(40, sourcePool.length)
             : limit;
       if (sourcePool.length === 0) return [];
-
-      if (mode === 'visual') {
-        const imageable = shuffle(sourcePool.filter(isVisualQuizFriendly));
-        let combined = [...imageable];
-        if (combined.length < Math.min(targetLimit, 6)) {
-          const extraVisual = shuffle(
-            VOCAB_ITEMS.filter(
-              (v) =>
-                (scope.grade === 'ALL' || v.grade === scope.grade) &&
-                isVisualQuizFriendly(v) &&
-                !combined.some((c) => c.id === v.id)
-            )
-          );
-          combined = [...combined, ...extraVisual];
-        }
-        return combined.slice(0, targetLimit);
-      }
 
       const review = shuffle(sourcePool.filter((v) => stats.words[v.id]?.status === 'review'));
       const unseen = shuffle(sourcePool.filter((v) => !stats.words[v.id]));
@@ -444,25 +423,60 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Right Interactive Visual Preview */}
-              <div className="lg:col-span-5 flex flex-col justify-center game-card rounded-3xl border-emerald-200 bg-white p-5">
-                <div className="flex items-center justify-between text-xs font-bold text-slate-500 mb-3">
-                  <span className="text-emerald-700">写真クイズ プレビュー</span>
+              {/* Right Interactive Spelling Quiz Preview */}
+              <div className="lg:col-span-5 flex flex-col justify-between game-card rounded-3xl border-emerald-200 bg-white p-5 sm:p-6">
+                <div className="flex items-center justify-between text-xs font-bold text-slate-500">
+                  <span className="inline-flex items-center gap-1.5 text-emerald-700">
+                    <PenLine className="h-3.5 w-3.5" />
+                    日本語→英語記述 プレビュー
+                  </span>
                   <span>
                     {FEATURED_PREVIEW_WORD.grade}年 · {formatProgramLabel(FEATURED_PREVIEW_WORD.program)}
                   </span>
                 </div>
-                <VisualSceneCard item={FEATURED_PREVIEW_WORD} size="md" showHint />
-                <div className="mt-4 flex items-center justify-between gap-3">
+
+                <div className="my-4 rounded-2xl border-2 border-emerald-100 bg-emerald-50/50 p-4 sm:p-5 space-y-4">
+                  <div className="text-center space-y-1">
+                    <div className="text-[11px] font-bold text-emerald-700">この意味を英語で書こう</div>
+                    <div className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">
+                      {FEATURED_PREVIEW_WORD.meaning}
+                    </div>
+                    {FEATURED_PREVIEW_WORD.pos && (
+                      <div className="text-xs font-semibold text-slate-500">{FEATURED_PREVIEW_WORD.pos}</div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-center gap-1.5">
+                    {FEATURED_PREVIEW_WORD.term.split('').map((ch, i) => (
+                      <span
+                        key={i}
+                        className={`inline-flex h-9 w-7 sm:h-10 sm:w-8 items-center justify-center rounded-lg border-b-2 font-mono text-base sm:text-lg font-extrabold ${
+                          i < 2
+                            ? 'border-emerald-300 bg-white text-emerald-700 shadow-xs'
+                            : i < 5
+                              ? 'border-sky-300 bg-sky-50 text-sky-700 shadow-xs'
+                              : 'border-dashed border-slate-300 bg-white/70 text-transparent'
+                        }`}
+                      >
+                        {ch}
+                      </span>
+                    ))}
+                  </div>
+                  <div className="text-center text-[11px] font-bold text-slate-500 tabular-nums">
+                    ヒント：{FEATURED_PREVIEW_WORD.term.length}文字 · 1文字ごとに赤チェック
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="font-display text-xl font-extrabold text-slate-900">
+                    <div className="font-display text-lg font-extrabold text-slate-900">
                       {FEATURED_PREVIEW_WORD.term}
                     </div>
                     <div className="text-xs font-medium text-slate-500 truncate">{FEATURED_PREVIEW_WORD.fullMeaning}</div>
                   </div>
                   <button
                     type="button"
-                    onClick={() => startSession('visual')}
+                    onClick={() => startSession('spelling')}
                     className="game-btn-press inline-flex items-center gap-1.5 rounded-xl border-b-4 border-emerald-700 bg-emerald-500 px-4 py-2 text-xs font-extrabold text-white hover:bg-emerald-400 active:border-b-2 cursor-pointer whitespace-nowrap shrink-0"
                   >
                     あそんでみる
@@ -918,13 +932,10 @@ export default function App() {
                 onFinish={handleSessionFinish}
                 onExit={() => setActiveMode(null)}
               />
-            ) : activeMode === 'visual' ? (
-              <VisualQuiz
+            ) : activeMode === 'spelling' ? (
+              <SpellingQuiz
                 key={sessionKey}
                 questions={sessionQuestions}
-                pool={sessionPool}
-                styleMode={visualStyle}
-                onStyleChange={setVisualStyle}
                 onAnswer={handleWordAnswer}
                 onFinish={handleSessionFinish}
                 onExit={() => setActiveMode(null)}

@@ -29,8 +29,8 @@ interface ProgressViewProps {
 const MODE_LABELS: Record<StudyMode, string> = {
   choice: '4択クイズ',
   dictation: 'リスニング',
-  visual: 'イメージ選択',
-  scramble: 'スペル・記述',
+  spelling: '日本語→英語記述',
+  scramble: '並べ替え・記述',
   match: 'ペアマッチ',
   sprint: 'タイムアタック',
   truefalse: '瞬発◯×',
@@ -587,13 +587,13 @@ export const ProgressView: React.FC<ProgressViewProps> = ({
                 onClick={() =>
                   onReviewWords(
                     missedWords.map((r) => r.wordId),
-                    'scramble'
+                    'spelling'
                   )
                 }
-                className="game-btn-press inline-flex items-center gap-1.5 rounded-xl border-2 border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-violet-300 hover:bg-violet-50/50 cursor-pointer whitespace-nowrap"
+                className="game-btn-press inline-flex items-center gap-1.5 rounded-xl border-2 border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/50 cursor-pointer whitespace-nowrap"
               >
-                <Keyboard className="h-3.5 w-3.5 text-violet-600" />
-                スペル復習
+                <Keyboard className="h-3.5 w-3.5 text-emerald-600" />
+                スペル記述復習
               </button>
             </div>
           )}
